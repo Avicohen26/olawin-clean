@@ -484,7 +484,9 @@ function DrawCard(props) {
               <span style={{fontSize:"15px",color:"#ffffff",fontWeight:"800",fontFamily:"Bebas Neue, sans-serif",letterSpacing:"2px",textShadow:TEXT_SHADOW_STRONG}}>{draw.totalTickets} tickets</span>
             </div>
           </div>
-          {null}
+          {!isFinished ? (
+            <button type="button" onClick={function(e){ e.stopPropagation(); if(props.onFreeEntry){ props.onFreeEntry(); } }} style={{display:"inline-flex",alignItems:"center",gap:"6px",background:"rgba(255,255,255,0.14)",backdropFilter:"blur(6px)",border:"1px solid rgba(255,255,255,0.32)",borderRadius:"20px",padding:"6px 13px",fontSize:"11px",color:"#ffffff",fontWeight:"600",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",letterSpacing:"0.2px",textShadow:TEXT_SHADOW_STRONG}}><span aria-hidden="true">✉️</span><span style={{textDecoration:"underline",textUnderlineOffset:"2px"}}>{props.lang==="en"?"Free entry — no purchase":props.lang==="es"?"Participación gratuita — sin compra":"Participation gratuite — sans achat"}</span></button>
+          ) : null}
         </div>
       </div>
     </div>
@@ -1016,7 +1018,7 @@ const comingSoonContent = true ? null : (    <div style={{position:"fixed",inset
                 </div>
                 <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":(activeDraws.length<=2?"repeat(2,1fr)":"repeat(3,1fr)"),gap:"16px"}}>
                   {activeDraws.map(function(draw) {
-                    return <DrawCard key={draw.id} draw={draw} t={t} onClick={function(){ setSelectedDraw(draw); goTo("shop"); }}></DrawCard>;
+                    return <DrawCard key={draw.id} draw={draw} t={t} lang={lang} onFreeEntry={function(){ setShowFreePost(true); }} onClick={function(){ setSelectedDraw(draw); goTo("shop"); }}></DrawCard>;
                   })}
                 </div>
               </div>
@@ -1280,22 +1282,6 @@ const comingSoonContent = true ? null : (    <div style={{position:"fixed",inset
           {lang==="en"?"A free entry by post is available, with the same chances of winning.":lang==="es"?"Existe una participación gratuita por correo, con las mismas posibilidades de ganar.":"Une participation gratuite par courrier est possible, avec les mêmes chances de gagner."}{" "}
           <button type="button" onClick={function(){ setShowFreePost(true); }} style={{background:"none",border:"none",padding:0,color:"#1A1A1A",fontWeight:700,textDecoration:"underline",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:"12px"}}>{lang==="en"?"Learn more":lang==="es"?"Más información":"En savoir plus"}</button>
         </div>
-        {showFreePost ? (
-          <div onClick={function(){ setShowFreePost(false); }} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.55)",zIndex:9999,display:"flex",alignItems:"center",justifyContent:"center",padding:"20px"}}>
-            <div onClick={function(e){ e.stopPropagation(); }} style={{background:"#fff",borderRadius:"16px",maxWidth:"480px",width:"100%",maxHeight:"85vh",overflowY:"auto",padding:"28px",boxShadow:"0 20px 60px rgba(0,0,0,0.3)"}}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"14px"}}>
-                <h3 style={{fontSize:"20px",fontFamily:"Bebas Neue, sans-serif",letterSpacing:"2px",color:"#1A1A1A",margin:0,lineHeight:"1.2"}}>{lang==="en"?"FREE ENTRY — NO PURCHASE NECESSARY":lang==="es"?"PARTICIPACIÓN GRATUITA — SIN COMPRA":"PARTICIPATION GRATUITE — SANS ACHAT"}</h3>
-                <button type="button" onClick={function(){ setShowFreePost(false); }} style={{background:"none",border:"none",fontSize:"24px",lineHeight:1,cursor:"pointer",color:"rgba(0,0,0,0.5)",padding:"0 0 0 12px"}}>×</button>
-              </div>
-              <div style={{fontSize:"13px",lineHeight:"1.7",color:"rgba(0,0,0,0.7)",fontFamily:"'DM Sans',sans-serif"}}>
-                <p style={{marginTop:0}}>{lang==="en"?"You can enter this draw for free by post, with exactly the same chances of winning as a paid entry. No purchase is necessary, and buying tickets does not increase your chances of winning.":lang==="es"?"Puedes participar en este sorteo gratis por correo, con exactamente las mismas posibilidades de ganar que una participación de pago. No es necesaria ninguna compra, y comprar boletos no aumenta tus posibilidades de ganar.":"Vous pouvez participer gratuitement à ce tirage par courrier, avec exactement les mêmes chances de gagner qu'une participation payante. Aucun achat n'est nécessaire, et acheter des tickets n'augmente pas vos chances de gagner."}</p>
-                <p>{lang==="en"?"To enter for free, send a letter or postcard including your full name, postal address, email address, phone number and the name of the draw you wish to enter. Each free entry counts as one ticket.":lang==="es"?"Para participar gratis, envía una carta o postal con tu nombre completo, dirección postal, email, número de teléfono y el nombre del sorteo en el que deseas participar. Cada participación gratuita cuenta como un boleto.":"Pour participer gratuitement, envoyez une lettre ou une carte postale indiquant vos nom et prénom, votre adresse postale, votre email, votre numéro de téléphone et le nom du tirage auquel vous souhaitez participer. Chaque participation gratuite compte pour un ticket."}</p>
-                <p style={{marginBottom:0}}>{lang==="en"?"The postal address, the deadline and the full conditions are set out in our Terms & Conditions.":lang==="es"?"La dirección postal, el plazo y las condiciones completas figuran en nuestras Condiciones Generales.":"L'adresse postale, la date limite et les conditions complètes figurent dans nos CGV."}</p>
-              </div>
-              <button type="button" onClick={function(){ setShowFreePost(false); goTo("legal"); }} className="cta-dark" style={{width:"100%",padding:"14px",fontSize:"11px",marginTop:"20px"}}>{lang==="en"?"VIEW TERMS & CONDITIONS":lang==="es"?"VER CONDICIONES (CGV)":"VOIR LES CGV"}</button>
-            </div>
-          </div>
-        ) : null}
         <button onClick={handlePay} disabled={!formValid || paying} className="cta-dark" style={{width:"100%",padding:"17px",fontSize:"12px"}}>
           {paying ? t.confirm.processing : (t.confirm.pay + " " + total + "£ " + t.confirm.payVia)}
         </button>
@@ -1440,6 +1426,22 @@ const comingSoonContent = true ? null : (    <div style={{position:"fixed",inset
         {comingSoonContent}
         {navContent}
         {pageContent}
+        {showFreePost ? (
+          <div onClick={function(){ setShowFreePost(false); }} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.55)",zIndex:9999,display:"flex",alignItems:"center",justifyContent:"center",padding:"20px"}}>
+            <div onClick={function(e){ e.stopPropagation(); }} style={{background:"#fff",borderRadius:"16px",maxWidth:"480px",width:"100%",maxHeight:"85vh",overflowY:"auto",padding:"28px",boxShadow:"0 20px 60px rgba(0,0,0,0.3)"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"14px"}}>
+                <h3 style={{fontSize:"20px",fontFamily:"Bebas Neue, sans-serif",letterSpacing:"2px",color:"#1A1A1A",margin:0,lineHeight:"1.2"}}>{lang==="en"?"FREE ENTRY — NO PURCHASE NECESSARY":lang==="es"?"PARTICIPACIÓN GRATUITA — SIN COMPRA":"PARTICIPATION GRATUITE — SANS ACHAT"}</h3>
+                <button type="button" onClick={function(){ setShowFreePost(false); }} style={{background:"none",border:"none",fontSize:"24px",lineHeight:1,cursor:"pointer",color:"rgba(0,0,0,0.5)",padding:"0 0 0 12px"}}>×</button>
+              </div>
+              <div style={{fontSize:"13px",lineHeight:"1.7",color:"rgba(0,0,0,0.7)",fontFamily:"'DM Sans',sans-serif"}}>
+                <p style={{marginTop:0}}>{lang==="en"?"You can enter this draw for free by post, with exactly the same chances of winning as a paid entry. No purchase is necessary, and buying tickets does not increase your chances of winning.":lang==="es"?"Puedes participar en este sorteo gratis por correo, con exactamente las mismas posibilidades de ganar que una participación de pago. No es necesaria ninguna compra, y comprar boletos no aumenta tus posibilidades de ganar.":"Vous pouvez participer gratuitement à ce tirage par courrier, avec exactement les mêmes chances de gagner qu'une participation payante. Aucun achat n'est nécessaire, et acheter des tickets n'augmente pas vos chances de gagner."}</p>
+                <p>{lang==="en"?"To enter for free, send a letter or postcard including your full name, postal address, email address, phone number and the name of the draw you wish to enter. Each free entry counts as one ticket.":lang==="es"?"Para participar gratis, envía una carta o postal con tu nombre completo, dirección postal, email, número de teléfono y el nombre del sorteo en el que deseas participar. Cada participación gratuita cuenta como un boleto.":"Pour participer gratuitement, envoyez une lettre ou une carte postale indiquant vos nom et prénom, votre adresse postale, votre email, votre numéro de téléphone et le nom du tirage auquel vous souhaitez participer. Chaque participation gratuite compte pour un ticket."}</p>
+                <p style={{marginBottom:0}}>{lang==="en"?"The postal address, the deadline and the full conditions are set out in our Terms & Conditions.":lang==="es"?"La dirección postal, el plazo y las condiciones completas figuran en nuestras Condiciones Generales.":"L'adresse postale, la date limite et les conditions complètes figurent dans nos CGV."}</p>
+              </div>
+              <button type="button" onClick={function(){ setShowFreePost(false); goTo("legal"); }} className="cta-dark" style={{width:"100%",padding:"14px",fontSize:"11px",marginTop:"20px"}}>{lang==="en"?"VIEW TERMS & CONDITIONS":lang==="es"?"VER CONDICIONES (CGV)":"VOIR LES CGV"}</button>
+            </div>
+          </div>
+        ) : null}
       <footer style={{borderTop:"1px solid rgba(0,0,0,0.09)",padding:isMobile?"32px 20px":"48px",display:"flex",flexDirection:isMobile?"column":"row",alignItems:"center",justifyContent:"space-between",gap:"20px",textAlign:isMobile?"center":"left"}}>
         <div>
           <OlawinLogo size={26}></OlawinLogo>
