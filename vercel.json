@@ -10,6 +10,8 @@
     { "source": "/mich", "destination": "/api/go?c=mich" },
     { "source": "/apple", "destination": "/api/go?c=apple" },
     { "source": "/gagner-voyage-dubai", "destination": "/gagner-voyage-dubai.html" },
+    { "source": "/gagner-macbook-iphone", "destination": "/gagner-macbook-iphone.html" },
+    { "source": "/win-a-macbook-iphone", "destination": "/win-a-macbook-iphone.html" },
     { "source": "/win-a-trip-to-mauritius", "destination": "/win-a-trip-to-mauritius.html" },
     { "source": "/win-a-disneyland-paris-stay", "destination": "/win-a-disneyland-paris-stay.html" },
     { "source": "/alternative-omaze", "destination": "/alternative-omaze.html" },
