@@ -1161,7 +1161,12 @@ const comingSoonContent = true ? null : (    <div style={{position:"fixed",inset
                     <div style={{fontSize:"10px",letterSpacing:"2px",color:"rgba(255,255,255,0.5)",marginBottom:"6px"}}>{t.shop.drawDate}</div>
                     <Countdown endDate={activeDraw.drawDate} t={t} compact={false}></Countdown>
                   </div>
-                ) : null} 
+                ) : null}
+                {!isPast ? (
+                  <div style={{marginBottom:"8px"}}>
+                    <button type="button" onClick={function(){ setShowFreePost(true); }} style={{display:"inline-flex",alignItems:"center",gap:"7px",background:"rgba(0,0,0,0.04)",border:"1px dashed rgba(0,0,0,0.22)",borderRadius:"10px",padding:"9px 14px",fontSize:"12px",color:"rgba(0,0,0,0.62)",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontWeight:600,lineHeight:1.3}}><span aria-hidden="true">✉️</span><span style={{textDecoration:"underline",textUnderlineOffset:"2px"}}>{lang==="en"?"Free entry — no purchase necessary":lang==="es"?"Participación gratuita — sin compra":"Participation gratuite — sans achat obligatoire"}</span></button>
+                  </div>
+                ) : null}
               </div>
               <div style={{position:isMobile?"static":"sticky",top:"84px",height:"fit-content"}}>
                 <div style={{border:"1px solid rgba(0,0,0,0.1)",borderRadius:"20px",padding:isMobile?"24px 20px":"36px",background:"rgba(0,0,0,0.02)",boxShadow:"0 32px 80px rgba(0,0,0,0.08)"}}>
