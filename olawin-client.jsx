@@ -595,9 +595,10 @@ const [page, setPage] = useState(function(){ try { var _sp = new URLSearchParams
   const [searchError, setSearchError] = useState(false);
   const [ageVerified, setAgeVerified] = useState(function(){ try { return localStorage.getItem("olawin_age_ok") === "1"; } catch(e){ return false; } });
   const [ageWarning, setAgeWarning] = useState(false);
-  const [quizIdx] = useState(function(){ return Math.floor(Math.random()*QUIZ.length); });
-  const [quizOk, setQuizOk] = useState(false);
-  const [quizError, setQuizError] = useState(false);
+  const [quizIdxs] = useState(function(){ var p=[]; for(var i=0;i<QUIZ.length;i++){ p.push(i); } for(var i=p.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=p[i]; p[i]=p[j]; p[j]=t; } return p.slice(0,3); });
+  const [quizOk, setQuizOk] = useState([false,false,false]);
+  const [quizError, setQuizError] = useState([false,false,false]);
+  const allQuizOk = quizOk[0] && quizOk[1] && quizOk[2];
   const topRef = useRef();
   const drawsRef = useRef();
 
@@ -730,7 +731,7 @@ const [page, setPage] = useState(function(){ try { var _sp = new URLSearchParams
 
   const handlePay = async function() {
     if (!formValid || !activeDraw) return;
-    if (!quizOk) { setQuizError(true); return; }
+    if (!allQuizOk) { setQuizError([!quizOk[0],!quizOk[1],!quizOk[2]]); return; }
     setPaying(true);
     try {
       const checkoutRes = await fetch("/api/create-checkout-session", {
@@ -1273,14 +1274,19 @@ const comingSoonContent = true ? null : (    <div style={{position:"fixed",inset
           </select>
         </div>
         <div style={{marginBottom:"20px",padding:"18px",border:"1px solid rgba(0,0,0,0.12)",borderRadius:"14px",background:"rgba(0,0,0,0.02)"}}>
-<div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:"10px",marginBottom:"12px"}}><div style={{fontSize:"13px",fontWeight:600,fontFamily:"'DM Sans',sans-serif",color:"#1A1A1A"}}>{QUIZ[quizIdx].q[lang]}</div><span style={{fontSize:"10px",letterSpacing:"1px",textTransform:"uppercase",color:"#C0392B",fontFamily:"'DM Sans',sans-serif",fontWeight:600,whiteSpace:"nowrap",marginTop:"2px"}}>{lang==="fr"?"Réponse obligatoire":lang==="es"?"Respuesta obligatoria":"Answer required"}</span></div>
+<div style={{fontSize:"10px",letterSpacing:"1px",textTransform:"uppercase",color:"#C0392B",fontFamily:"'DM Sans',sans-serif",fontWeight:600,marginBottom:"16px"}}>{lang==="fr"?"3 questions — réponses obligatoires":lang==="es"?"3 preguntas — respuestas obligatorias":"3 questions — answers required"}</div>
+{[0,1,2].map(function(qi){ var Q=QUIZ[quizIdxs[qi]]; return (
+<div key={qi} style={{marginBottom: qi<2?"20px":"0", paddingBottom: qi<2?"20px":"0", borderBottom: qi<2?"1px solid rgba(0,0,0,0.08)":"none"}}>
+<div style={{fontSize:"13px",fontWeight:600,fontFamily:"'DM Sans',sans-serif",color:"#1A1A1A",marginBottom:"10px"}}>{(qi+1)+". "+Q.q[lang]}</div>
 <div style={{display:"flex",flexDirection:"column",gap:"8px"}}>
-{QUIZ[quizIdx].opts.map(function(opt,oi){ return (
-<button key={oi} type="button" onClick={function(){ if(oi===QUIZ[quizIdx].a){ setQuizOk(true); setQuizError(false); } else { setQuizError(true); } }} style={{padding:"12px 14px",borderRadius:"10px",border:quizOk&&oi===QUIZ[quizIdx].a?"2px solid #1A8A3A":"2px solid #1A1A1A",background:quizOk&&oi===QUIZ[quizIdx].a?"#1A8A3A":"transparent",color:quizOk&&oi===QUIZ[quizIdx].a?"#fff":"#1A1A1A",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:"13px",textAlign:"left"}}>{opt[lang]}</button>
+{Q.opts.map(function(opt,oi){ return (
+<button key={oi} type="button" onClick={function(){ if(oi===Q.a){ setQuizOk(function(p){ var n=p.slice(); n[qi]=true; return n; }); setQuizError(function(p){ var n=p.slice(); n[qi]=false; return n; }); } else { setQuizOk(function(p){ var n=p.slice(); n[qi]=false; return n; }); setQuizError(function(p){ var n=p.slice(); n[qi]=true; return n; }); } }} style={{padding:"12px 14px",borderRadius:"10px",border:quizOk[qi]&&oi===Q.a?"2px solid #1A8A3A":"2px solid #1A1A1A",background:quizOk[qi]&&oi===Q.a?"#1A8A3A":"transparent",color:quizOk[qi]&&oi===Q.a?"#fff":"#1A1A1A",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:"13px",textAlign:"left"}}>{opt[lang]}</button>
 ); })}
 </div>
-{quizError ? <div style={{marginTop:"10px",fontSize:"12px",color:"#C0392B",fontFamily:"'DM Sans',sans-serif"}}>{lang==="fr"?"Mauvaise réponse, réessayez.":lang==="es"?"Respuesta incorrecta, inténtalo de nuevo.":"Wrong answer, try again."}</div> : null}
-{quizOk ? <div style={{marginTop:"10px",fontSize:"12px",color:"#1A8A3A",fontFamily:"'DM Sans',sans-serif"}}>{lang==="fr"?"Bonne réponse !":lang==="es"?"¡Respuesta correcta!":"Correct!"}</div> : null}
+{quizError[qi] ? <div style={{marginTop:"8px",fontSize:"12px",color:"#C0392B",fontFamily:"'DM Sans',sans-serif"}}>{lang==="fr"?"Mauvaise réponse, réessayez.":lang==="es"?"Respuesta incorrecta, inténtalo de nuevo.":"Wrong answer, try again."}</div> : null}
+{quizOk[qi] ? <div style={{marginTop:"8px",fontSize:"12px",color:"#1A8A3A",fontFamily:"'DM Sans',sans-serif"}}>{lang==="fr"?"Bonne réponse !":lang==="es"?"¡Respuesta correcta!":"Correct!"}</div> : null}
+</div>
+); })}
 </div>
 <div style={{marginBottom:"14px",padding:"12px 14px",border:"1px dashed rgba(0,0,0,0.22)",borderRadius:"10px",background:"rgba(0,0,0,0.015)",fontSize:"12px",lineHeight:"1.6",color:"rgba(0,0,0,0.6)",fontFamily:"'DM Sans',sans-serif"}}>
           <strong style={{color:"#1A1A1A"}}>{lang==="en"?"No purchase necessary.":lang==="es"?"Sin obligación de compra.":"Sans obligation d'achat."}</strong>{" "}
